@@ -12,8 +12,11 @@
 
 ```bash
 cd preflight
-python3 preflight.py --srt ep07_sample.srt --rules rules.json --out out --mode full
+python3 preflight.py --srt ep07_sample.srt --rules rules.json --out out --mode full \
+  --title "示例剧集（合成样本）" --episode 7 --market "US / MX / ID" --lang "英语 / 西语 / 印尼语"
 ```
+
+换成自己的片子，只需把 `--srt` 指向自己导出的字幕文件，`--title / --episode` 改成剧名和集数，报告任务头就跟着变。
 
 输出：
 
@@ -36,10 +39,14 @@ python3 preflight.py --srt ep07_sample.srt --rules rules.json --out out --mode f
 | `--rules` | 规则配置，见 `rules.json` |
 | `--out` | 输出目录，产出 `findings.json` + `report.html` |
 | `--mode full\|clip` | `full` = 正片全片审核，`clip` = 引流切片审核（两套判定） |
+| `--title` | 剧名，写进报告任务头；不填则任务头显示字幕文件名 |
+| `--episode` | 集数 |
+| `--market` | 目标市场，如 `US / MX / ID` |
+| `--lang` | 字幕语言 |
 
 ## HTML 预检报告
 
-跑完上面那条命令，`out/report.html` 是一份单页报告，可以直接发给审片人员看：
+跑完上面那条命令，`out/report.html` 是一份单页报告，可以直接发给审片人员看。**输入是字幕文件，不是视频文件**——这一版只审文本层，画面与音频不在范围内。
 
 - **任务头**：任务号、内容类型（正片 / 切片）、目标市场、规则库版本
 - **结论条**：这片能不能发、要改几处，一句话
@@ -100,4 +107,5 @@ examples/
 - PRD v1.5（11 章 + 5 附录）：https://my.feishu.cn/docx/YsDbd2kLjog8thxO6CwchsfJ6Kf
 - 规则库 20 张子表（57 条规则 / 证据台账 / 评测集）：https://my.feishu.cn/sheets/DhTMsG3YAhddcVtjjv5chBFunnc
 - 主流程图 + 结果页形态：https://rv6ybdmrlah.doubao.link/app/app_17mvpahk2r1
-- 在线总览页：https://rv6ybdmrlah.doubao.link/app/app_17mvpj80eqw
+- 在线总览页（含 2 分半演示录屏）：https://rv6ybdmrlah.doubao.link/app/app_17mvpj80eqw
+- 复盘与二期规划（四个数字的边界、三条被现实打折的判断）：https://my.feishu.cn/docx/Acd5dgEKloLd9gxb1nrc5ajDnlf
