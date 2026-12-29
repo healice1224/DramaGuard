@@ -37,6 +37,17 @@ python3 preflight.py --srt ep07_sample.srt --rules rules.json --out out --mode f
 | `--out` | 输出目录，产出 `findings.json` + `report.html` |
 | `--mode full\|clip` | `full` = 正片全片审核，`clip` = 引流切片审核（两套判定） |
 
+## HTML 预检报告
+
+跑完上面那条命令，`out/report.html` 是一份单页报告，可以直接发给审片人员看：
+
+- **任务头**：任务号、内容类型（正片 / 切片）、目标市场、规则库版本
+- **结论条**：这片能不能发、要改几处，一句话
+- **命中清单**：每项带时间码、规则号、等级（红 / 黄 / 灰）、依据原文、建议改法
+- **页脚**：辅助预审，不替代平台终审，不给法律意见，不承诺过审
+
+它是脚本自动生成的，不手改；换规则重跑，报告跟着变。仓库里的 `examples/report_sample.html` 就是这份文件本身，用浏览器直接打开即可。
+
 ## 评测
 
 ```bash
