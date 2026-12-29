@@ -69,7 +69,7 @@ python3 eval.py --samples 20_留出集.csv --rules rules.json --out out_holdout 
 
 - **规则即配置**：判定条件写在 `rules.json`（含 `markets` / `keywords_by_market` / `only_mode`），改规则不动代码。同一份样本在旧规则下命中 11 项、新规则下 12 项。
 - **不用 RAG**：规则是「判定条件」不是「知识片段」。检索到一条相似规则，不代表这条台词违反了它。
-- **不让 LLM 自评置信度做路由**：实测不可解释也不可靠（B3 的 12 条漏报里，9 条 reason 已写出歧视/暴力，等级却给了绿）。路由交给规则命中 + 硬门槛。
+- **不让 LLM 自评置信度做路由**：实测不可解释也不可靠（B3 的 12 条漏报里，6 条 reason 已经写出歧视或暴力，等级却给了绿）。路由交给规则命中 + 硬门槛。
 - **LLM 只放两个位置**：语义改写层（二期），以及「判不了 → 转人工」的兜底。
 - **市场只取三个极点**：US 价值观、MX 拉美暴力与当地法律、ID 宗教。放弃巴西——读不了葡语原文，也没有可核对的 ground truth。
 
@@ -83,7 +83,9 @@ preflight/
   ep07_sample.srt         6 条字幕样本，埋 5 类问题
   19_评测集.csv           主集 48 条（正 28 / 负 20，六组对照）
   20_留出集.csv           留出集 16 条（正 10 / 负 6）
-  out/                    跑完的输出：findings.json + report.html
+  out/                    跑完才出现：findings.json + report.html（不随仓库分发）
+examples/
+  report_sample.html      上面那条命令产出的报告页，可直接用浏览器打开
 ```
 
 ## 边界
