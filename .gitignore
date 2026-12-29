@@ -1,5 +1,17 @@
+# 输出与缓存
 out/
 out_*/
 __pycache__/
 *.pyc
+
+# 系统与编辑器
 .DS_Store
+
+# 本地密钥，绝不进仓库
+.env
+*.key
+
+# 本地临时文件
+.w_*.json
+.r.csv
+.map.json
