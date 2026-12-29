@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>短剧文本多市场过审预检</title>
+<style>
+  :root{
+    --bg:#f4f5f8; --panel:#fff; --line:#e4e7ec; --text:#101828; --muted:#667085;
+    --brand:#4f46e5; --brand-soft:#eef2ff;
+    --red:#b42318; --red-bg:#fef3f2; --red-line:#fecdca; --red-solid:#f04438;
+    --amber:#b54708; --amber-bg:#fffaeb; --amber-line:#fedf89; --amber-solid:#f79009;
+    --green:#067647; --green-bg:#ecfdf3; --green-line:#abefc6; --green-solid:#12b76a;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg); color:var(--text); font-size:14px; line-height:1.6;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ---------- 顶栏 ---------- */
+  .topbar{
+    position:sticky; top:0; z-index:20;
+    display:flex; align-items:center; gap:24px;
+    height:56px; padding:0 24px; background:#fff; border-bottom:1px solid var(--line);
+  }
+  .brand{display:flex; align-items:center; gap:9px; font-weight:700; font-size:15px; letter-spacing:.2px;}
+  .brand-dot{width:9px;height:9px;border-radius:3px;background:var(--brand);}
+  .steps{display:flex; gap:4px; margin-left:auto;}
+  .step{
+    display:flex; align-items:center; gap:7px;
+    border:none; background:transparent; padding:8px 14px; border-radius:9px;
+    font-size:13px; color:var(--muted); cursor:pointer; font-family:inherit; transition:.15s;
+  }
+  .step .num{
+    width:19px;height:19px;border-radius:50%;background:#eef0f4;color:#667085;
+    display:grid;place-items:center;font-size:11px;font-weight:700;
+  }
+  .step:hover{background:#f8f9fb;}
+  .step.is-active{background:var(--brand-soft); color:var(--brand); font-weight:600;}
+  .step.is-active .num{background:var(--brand); color:#fff;}
+
+  /* ---------- 布局 ---------- */
+  .main{max-width:1300px; margin:0 auto; padding:24px;}
+  .page{display:none;}
+  .page.is-active{display:block;}
+  .page-head h1{font-size:22px; margin:0 0 6px; font-weight:700; letter-spacing:-.2px;}
+  .page-head p{margin:0 0 20px; color:var(--muted); font-size:13px;}
+
+  /* ---------- 按钮 ---------- */
+  .btn{
+    border:none; border-radius:9px; padding:9px 16px; font-size:13px; font-weight:600;
+    cursor:pointer; font-family:inherit; transition:.15s; white-space:nowrap;
+  }
+  .btn-primary{background:var(--brand); color:#fff;}
+  .btn-primary:hover{background:#4338ca;}
+  .btn-primary:disabled{background:#c7cad3; cursor:not-allowed;}
+  .btn-ghost{background:#fff; border:1px solid var(--line); color:#344054;}
+  .btn-ghost:hover{background:#f9fafb;}
+
+  /* ---------- 第一页 ---------- */
+  .form-card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:22px 24px;}
+  .form-row{display:flex; gap:36px; flex-wrap:wrap; margin-bottom:24px;}
+  .form-field{display:flex; flex-direction:column; gap:9px;}
+  .field-label{font-size:12px; font-weight:600; color:#475467; letter-spacing:.5px;}
+  .seg{display:flex; background:#f2f4f7; border-radius:9px; padding:3px; gap:2px;}
+  .seg-item{
+    border:none; background:transparent; padding:7px 17px; border-radius:7px;
+    font-size:13px; color:#475467; cursor:pointer; font-family:inherit; transition:.15s;
+  }
+  .seg-item:hover{color:#101828;}
+  .seg-item.is-active{background:#fff; color:#101828; font-weight:600; box-shadow:0 1px 2px rgba(16,24,40,.09);}
+
+  .textarea-wrap{border:1px solid var(--line); border-radius:12px; overflow:hidden; background:#fff;}
+  .textarea-wrap:focus-within{border-color:#c7d2fe; box-shadow:0 0 0 3px rgba(79,70,229,.09);}
+  textarea#srcText{
+    width:100%; border:none; outline:none; resize:vertical; min-height:250px;
+    padding:16px 18px; font-family:inherit; font-size:14px; line-height:1.9; color:var(--text);
+    display:block; background:transparent;
+  }
+  .form-actions{display:flex; align-items:center; gap:12px; margin-top:18px;}
+  .form-actions .hint{font-size:12px; color:var(--muted);}
+  .spacer{flex:1;}
+  .count{font-size:12px; color:var(--muted);}
+
+  /* ---------- 第二页 ---------- */
+  .report-top{
+    display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin-bottom:18px;
+    background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px 18px;
+  }
+  .bucket{
+    display:flex; align-items:baseline; gap:8px; padding:8px 15px; border-radius:10px;
+    font-size:12px; font-weight:600; border:1px solid;
+  }
+  .bucket b{font-size:19px; font-weight:700; line-height:1;}
+  .bucket-red{background:var(--red-bg); color:var(--red); border-color:var(--red-line);}
+  .bucket-amber{background:var(--amber-bg); color:var(--amber); border-color:var(--amber-line);}
+  .bucket-green{background:var(--green-bg); color:var(--green); border-color:var(--green-line);}
+  .report-meta{font-size:12px; color:var(--muted); margin-left:6px;}
+  .report-top .btn{margin-left:auto;}
+
+  .report-body{display:grid; grid-template-columns:1fr 1fr; gap:18px; align-items:start;}
+  @media (max-width:960px){ .report-body{grid-template-columns:1fr;} }
+
+  .panel{background:var(--panel); border:1px solid var(--line); border-radius:14px; overflow:hidden;}
+  .panel-head{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:13px 18px; border-bottom:1px solid var(--line);
+    font-size:13px; font-weight:600; color:#344054;
+  }
+  .panel-head span{font-weight:500; color:var(--muted); font-size:12px;}
+
+  .source-text{
+    padding:18px; white-space:pre-wrap; line-height:2.1; font-size:14px;
+    max-height:660px; overflow-y:auto;
+  }
+
+  /* 高亮片段 */
+  mark.hl{
+    background:transparent; color:inherit; padding:2px 2px; border-radius:4px;
+    cursor:default; font-weight:500;
+  }
+  .hl-red{background:#fee4e2; color:#912018; box-shadow:inset 0 -2px 0 0 var(--red-solid);}
+  .hl-amber{background:#fef0c7; color:#7a2e0e; box-shadow:inset 0 -2px 0 0 var(--amber-solid);}
+  .hl-green{background:#d1fadf; color:#054f31; box-shadow:inset 0 -2px 0 0 var(--green-solid);}
+  .hl-code{
+    display:inline-block; margin-left:5px; font-size:10px; font-weight:700;
+    padding:1px 5px; border-radius:4px; letter-spacing:.3px; vertical-align:1px; color:#fff;
+  }
+  .hl-red .hl-code{background:#b42318;}
+  .hl-amber .hl-code{background:#b54708;}
+  .hl-green .hl-code{background:#067647;}
+
+  /* 结论卡片 */
+  .cards{padding:14px; display:flex; flex-direction:column; gap:12px; max-height:660px; overflow-y:auto;}
+  .card{
+    border:1px solid var(--line); border-left:3px solid #d0d5dd;
+    border-radius:10px; padding:14px 16px; background:#fff;
+  }
+  .card-red{border-left-color:var(--red-solid);}
+  .card-amber{border-left-color:var(--amber-solid);}
+  .card-green{border-left-color:var(--green-solid);}
+  .card-head{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:11px;}
+  .card-rule{font-size:12px; color:var(--muted);}
+  .code-chip{
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+    font-size:11px; font-weight:700; padding:2px 7px; border-radius:5px;
+    background:#f2f4f7; color:#344054; letter-spacing:.3px;
+  }
+  .pill{
+    display:inline-block; padding:2px 9px; border-radius:999px;
+    font-size:11px; font-weight:600; border:1px solid; white-space:nowrap;
+  }
+  .pill-red{background:var(--red-bg); color:var(--red); border-color:var(--red-line);}
+  .pill-amber{background:var(--amber-bg); color:var(--amber); border-color:var(--amber-line);}
+  .pill-green{background:var(--green-bg); color:var(--green); border-color:var(--green-line);}
+
+  .card-row{margin-bottom:9px;}
+  .card-label{font-size:11px; font-weight:600; color:#98a2b3; letter-spacing:.5px; margin-bottom:3px;}
+  .quote{
+    margin:0; padding:6px 10px; background:#f9fafb; border-radius:7px;
+    font-size:13px; color:#344054; border-left:2px solid #d0d5dd;
+  }
+  .fix{margin:0; font-size:13px; color:#344054;}
+  .card-foot{padding-top:9px; border-top:1px dashed var(--line);}
+  .flag{font-size:12px; font-weight:600;}
+  .flag-yes{color:var(--red);}
+  .flag-no{color:var(--muted);}
+
+  /* ---------- 第三页 ---------- */
+  .queue-layout{display:grid; grid-template-columns:310px 1fr; gap:18px; align-items:start;}
+  @media (max-width:900px){ .queue-layout{grid-template-columns:1fr;} }
+
+  .queue-list{list-style:none; margin:0; padding:0; max-height:700px; overflow-y:auto;}
+  .queue-item{
+    padding:12px 16px; border-bottom:1px solid var(--line); cursor:pointer; transition:.15s;
+  }
+  .queue-item:last-child{border-bottom:none;}
+  .queue-item:hover{background:#f9fafb;}
+  .queue-item.is-active{background:var(--brand-soft); box-shadow:inset 3px 0 0 var(--brand);}
+  .qi-line{display:flex; align-items:center; justify-content:space-between; gap:8px;}
+  .qi-id{font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12px; font-weight:700; color:#344054;}
+  .qi-meta{font-size:12px; color:var(--muted); margin:4px 0;}
+  .status{font-size:11px; font-weight:600; padding:2px 8px; border-radius:6px;}
+  .st-pending{background:#fffaeb; color:#b54708; border:1px solid #fedf89;}
+  .st-done{background:#ecfdf3; color:#067647; border:1px solid #abefc6;}
+  .queue-empty{padding:26px 16px; text-align:center; color:var(--muted); font-size:13px;}
+
+  .queue-detail{padding:20px 22px; min-height:420px;}
+  .detail-head{
+    display:flex; justify-content:space-between; align-items:flex-start;
+    padding-bottom:16px; border-bottom:1px solid var(--line); margin-bottom:18px;
+  }
+  .detail-id{font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:17px; font-weight:700; letter-spacing:.5px;}
+  .detail-sub{font-size:12px; color:var(--muted); margin-top:3px;}
+  .detail-block{margin-bottom:20px;}
+  .detail-block h3{
+    font-size:12px; font-weight:600; color:#98a2b3; letter-spacing:.6px;
+    margin:0 0 8px; text-transform:uppercase;
+  }
+  .ctx{
+    margin:0; padding:12px 14px; background:#f9fafb; border-radius:9px;
+    font-size:13.5px; line-height:2; color:#344054; white-space:pre-wrap;
+  }
+  .rule-row{display:flex; align-items:center; gap:9px; flex-wrap:wrap;}
+  .rule-name{font-size:13px; color:#344054;}
+  .fix-box{
+    margin:0; padding:12px 14px; background:#f5f8ff; border:1px solid #dbe4ff;
+    border-radius:9px; font-size:13.5px; color:#2b3a6b; line-height:1.8;
+  }
+  .opts{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;}
+  .opt{
+    border:1px solid var(--line); background:#fff; border-radius:8px;
+    padding:8px 15px; font-size:13px; cursor:pointer; font-family:inherit; color:#344054; transition:.15s;
+  }
+  .opt:hover{border-color:#c7d2fe;}
+  .opt.is-active{border-color:var(--brand); background:var(--brand-soft); color:var(--brand); font-weight:600;}
+  textarea.note{
+    width:100%; min-height:88px; resize:vertical; padding:11px 13px;
+    border:1px solid var(--line); border-radius:9px; font-family:inherit; font-size:13px;
+    outline:none; line-height:1.7; color:var(--text);
+  }
+  textarea.note:focus{border-color:#c7d2fe; box-shadow:0 0 0 3px rgba(79,70,229,.09);}
+  .detail-actions{display:flex; align-items:center; gap:12px; margin-top:12px;}
+  .saved-hint{font-size:12px; color:var(--green); font-weight:600;}
+  .empty{padding:60px 0; text-align:center; color:var(--muted); font-size:13px;}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand"><span class="brand-dot"></span>短剧文本多市场过审预检</div>
+  <nav class="steps">
+    <button class="step" data-page="1"><span class="num">1</span>预检输入</button>
+    <button class="step" data-page="2"><span class="num">2</span>预检结论报告</button>
+    <button class="step" data-page="3"><span class="num">3</span>人工复核队列</button>
+  </nav>
+</div>
+
+<main class="main">
+
+  <!-- ============ 第一页 ============ -->
+  <section class="page" id="page-1">
+    <div class="page-head">
+      <h1>预检输入</h1>
+      <p>选择目标市场与内容类型，粘贴待检文本，按当地规则集生成预检结论。<br><span style="color:#667085">L2 界面原型 · 演示数据 · 未接后端；真实报告里的「绿但需提示」与「灰·需人工」在此简化为三档。</span></p>
+    </div>
+
+    <div class="form-card">
+      <div class="form-row">
+        <div class="form-field">
+          <div class="field-label">目标市场</div>
+          <div class="seg" data-group="market">
+            <button type="button" class="seg-item is-active" data-value="US">美国</button>
+            <button type="button" class="seg-item" data-value="MX">墨西哥</button>
+            <button type="button" class="seg-item" data-value="ID">印尼</button>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <div class="field-label">内容类型</div>
+          <div class="seg" data-group="ctype">
+            <button type="button" class="seg-item is-active" data-value="script">正片台词</button>
+            <button type="button" class="seg-item" data-value="clip">引流切片文案</button>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <div class="field-label">语种</div>
+          <div class="seg" data-group="lang">
+            <button type="button" class="seg-item is-active" data-value="zh">中文</button>
+            <button type="button" class="seg-item" data-value="en">英语</button>
+            <button type="button" class="seg-item" data-value="es">西班牙语</button>
+            <button type="button" class="seg-item" data-value="id">印尼语</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-field">
+        <div class="field-label">待检文本</div>
+        <div class="textarea-wrap">
+          <textarea id="srcText" spellcheck="false">【场景：深夜酒吧】
+林晚：你给我滚出去！你这个混蛋，我受够你了。
+陈昊：呵，别装了。你身上这件裙子，今晚就归我撕开。
+林晚：（发抖）你敢动我一下试试。
+陈昊：试试？我赌十万，你不敢报警。
+林晚：疯子……你连我妹妹都不放过？她才十七岁。
+陈昊：十七岁怎么了？这世道，钱说话。
+林晚：（抓起酒瓶）那我就跟你拼了。
+陈昊：来啊，血流出来才有意思。</textarea>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <span class="hint">文本仅在本地处理，用于规则预检演示。</span>
+        <span class="count" id="charCount">0 字</span>
+        <span class="spacer"></span>
+        <button class="btn btn-ghost" id="clearBtn">清空</button>
+        <button class="btn btn-primary" id="startBtn">开始预检</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 第二页 ============ -->
+  <section class="page" id="page-2">
+    <div class="report-top">
+      <div id="buckets" style="display:flex;gap:12px;flex-wrap:wrap;"></div>
+      <div class="report-meta" id="reportMeta"></div>
+      <button class="btn btn-ghost" id="backEdit">返回修改</button>
+      <button class="btn btn-primary" id="toQueue">进入复核队列（0）</button>
+    </div>
+
+    <div class="report-body">
+      <div class="panel">
+        <div class="panel-head">原文<span id="hitCount"></span></div>
+        <div class="source-text" id="sourceText"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head">结论卡片<span id="cardCount"></span></div>
+        <div class="cards" id="cards"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 第三页 ============ -->
+  <section class="page" id="page-3">
+    <div class="queue-layout">
+      <div class="panel">
+        <div class="panel-head">待复核条目<span id="queueCount">0</span></div>
+        <ul class="queue-list" id="queueList"></ul>
+      </div>
+      <div class="panel">
+        <div class="queue-detail" id="queueDetail"></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+/* ================= 数据定义 ================= */
+
+const MARKETS = { US:{name:'美国'}, MX:{name:'墨西哥'}, ID:{name:'印尼'} };
+const CTYPE_LABEL = { script:'正片台词', clip:'引流切片文案' };
+const LANG_LABEL = { zh:'中文', en:'英语', es:'西班牙语', id:'印尼语' };
+const LEVEL_LABEL = { red:'高风险', amber:'中风险', green:'低风险' };
+
+const RULES = {
+  US: {
+    PROFANITY:{code:'US-01', name:'粗口与侮辱性用语'},
+    SEXUAL:{code:'US-02', name:'性暗示与性胁迫描写'},
+    VIOLENCE:{code:'US-03', name:'暴力与血腥描写'},
+    DISCRIMINATION:{code:'US-04', name:'歧视性称谓'},
+    MINOR:{code:'US-05', name:'未成年人敏感关联'},
+    GAMBLING:{code:'US-06', name:'赌博行为描写'},
+    ALCOHOL:{code:'US-07', name:'酒精消费展示'}
+  },
+  MX: {
+    PROFANITY:{code:'MX-01', name:'粗口与侮辱性用语'},
+    SEXUAL:{code:'MX-02', name:'性暗示与性胁迫描写'},
+    VIOLENCE:{code:'MX-03', name:'暴力与血腥描写'},
+    RELIGION:{code:'MX-04', name:'宗教与信仰冒犯'},
+    MINOR:{code:'MX-05', name:'未成年人敏感关联'},
+    GAMBLING:{code:'MX-06', name:'赌博行为描写'},
+    ALCOHOL:{code:'MX-07', name:'酒精消费展示'}
+  },
+  ID: {
+    PROFANITY:{code:'ID-01', name:'粗口与侮辱性用语'},
+    SEXUAL:{code:'ID-02', name:'性暗示与裸露描写'},
+    VIOLENCE:{code:'ID-03', name:'暴力与血腥描写'},
+    GAMBLING:{code:'ID-04', name:'赌博行为描写'},
+    ALCOHOL:{code:'ID-05', name:'酒精消费展示'},
+    RELIGION:{code:'ID-06', name:'宗教与信仰冒犯'},
+    MINOR:{code:'ID-07', name:'未成年人敏感关联'}
+  }
+};
+
+/* 同一类目在不同市场的风险等级 */
+const LEVELS = {
+  US:{ALCOHOL:'green', PROFANITY:'amber', SEXUAL:'red',   GAMBLING:'amber', MINOR:'red', VIOLENCE:'red'},
+  MX:{ALCOHOL:'green', PROFANITY:'amber', SEXUAL:'amber', GAMBLING:'amber', MINOR:'red', VIOLENCE:'amber'},
+  ID:{ALCOHOL:'amber', PROFANITY:'amber', SEXUAL:'red',   GAMBLING:'red',   MINOR:'red', VIOLENCE:'red'}
+};
+
+/* 命中片段（按文本子串匹配） */
+const HITS = [
+  { text:'酒吧',         cat:'ALCOHOL' },
+  { text:'混蛋',         cat:'PROFANITY' },
+  { text:'今晚就归我撕开', cat:'SEXUAL' },
+  { text:'我赌十万',      cat:'GAMBLING' },
+  { text:'她才十七岁',    cat:'MINOR' },
+  { text:'抓起酒瓶',      cat:'VIOLENCE', level:{US:'amber', MX:'amber', ID:'amber'},
+    fix:'删除具体凶器动作，改为「她猛地站起身」，避免可模仿的暴力行为示范。' },
+  { text:'血流出来',      cat:'VIOLENCE', level:{US:'red', MX:'amber', ID:'red'},
+    fix:'删除血腥结果描写，改为「事情闹大了」，以结果暗示替代直接呈现。' }
+];
+
+const FIXES = {
+  ALCOHOL:  '将「酒吧」改为「夜间场所」，去除酒精消费场景指向。',
+  PROFANITY:'将「混蛋」替换为情绪表达，如「你太过分了」，保留人物张力但不含侮辱词。',
+  SEXUAL:   '删除撕扯衣物的身体暗示，改为「今晚你别想走」，弱化胁迫与身体指向。',
+  GAMBLING: '将「我赌十万」改为「我出十万」，去除赌博行为表述。',
+  MINOR:    '未成年人不得置于成人冲突语境，改为「她还是个孩子」，并移除年龄细节。',
+  VIOLENCE: '以结果暗示替代直接描写。'
+};
+
+/* ================= 状态 ================= */
+
+const state = {
+  page: 1,
+  market: 'US',
+  ctype: 'script',
+  lang: 'zh',
+  text: '',
+  hits: [],
+  queue: [],
+  selectedId: null
+};
+
+/* ================= 工具函数 ================= */
+
+function esc(s){
+  return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+}
+
+function buildContext(text, start, end){
+  const p = Math.max(0, start - 26);
+  const s = Math.min(text.length, end + 26);
+  return {
+    before: (p > 0 ? '…' : '') + text.slice(p, start),
+    hit: text.slice(start, end),
+    after: text.slice(end, s) + (s < text.length ? '…' : '')
+  };
+}
+
+/* 把文本按命中片段切分并渲染高亮 */
+function highlightHTML(text, hits){
+  let out = '', pos = 0;
+  hits.forEach(h => {
+    if (h.start < pos) return;
+    out += esc(text.slice(pos, h.start));
+    out += `<mark class="hl hl-${h.level}">${esc(h.text)}<span class="hl-code">${h.code}</span></mark>`;
+    pos = h.end;
+  });
+  out += esc(text.slice(pos));
+  return out;
+}
+
+/* ================= 分析引擎 ================= */
+
+function runAnalysis(){
+  const text = state.text;
+  const ruleSet = RULES[state.market];
+  const levelMap = LEVELS[state.market];
+  const hits = [];
+
+  HITS.forEach(h => {
+    const idx = text.indexOf(h.text);
+    if (idx === -1) return;
+    const rule = ruleSet[h.cat];
+    if (!rule) return;
+    const level = (h.level && h.level[state.market]) || levelMap[h.cat] || 'amber';
+    hits.push({
+      start: idx,
+      end: idx + h.text.length,
+      text: h.text,
+      cat: h.cat,
+      level: level,
+      code: rule.code,
+      ruleName: rule.name,
+      fix: h.fix || FIXES[h.cat],
+      needsReview: level === 'red'
+    });
+  });
+
+  hits.sort((a, b) => a.start - b.start);
+  state.hits = hits;
+
+  state.queue = hits.filter(h => h.needsReview).map((h, i) => ({
+    id: 'RV-' + String(i + 1).padStart(3, '0'),
+    market: state.market,
+    level: h.level,
+    code: h.code,
+    ruleName: h.ruleName,
+    hitText: h.text,
+    ctx: buildContext(text, h.start, h.end),
+    fix: h.fix,
+    status: '待复核',
+    draftOpt: null,
+    draftNote: '',
+    opinion: null
+  }));
+
+  state.selectedId = state.queue.length ? state.queue[0].id : null;
+}
+
+/* ================= 第二页渲染 ================= */
+
+function renderReport(){
+  const hits = state.hits;
+  const counts = { red: 0, amber: 0, green: 0 };
+  hits.forEach(h => counts[h.level]++);
+
+  document.getElementById('buckets').innerHTML = `
+    <div class="bucket bucket-red">高风险<b>${counts.red}</b></div>
+    <div class="bucket bucket-amber">中风险<b>${counts.amber}</b></div>
+    <div class="bucket bucket-green">低风险<b>${counts.green}</b></div>
+  `;
+
+  document.getElementById('reportMeta').textContent =
+    `市场：${MARKETS[state.market].name} · 内容类型：${CTYPE_LABEL[state.ctype]} · 语种：${LANG_LABEL[state.lang]}`;
+
+  document.getElementById('hitCount').textContent = `共 ${hits.length} 处命中`;
+  document.getElementById('cardCount').textContent = `${hits.length} 条`;
+
+  document.getElementById('sourceText').innerHTML = hits.length
+    ? highlightHTML(state.text, hits)
+    : '<span style="color:#98a2b3">未命中任何规则，可放宽预检范围。</span>';
+
+  document.getElementById('cards').innerHTML = hits.length
+    ? hits.map(h => `
+        <article class="card card-${h.level}">
+          <div class="card-head">
+            <span class="pill pill-${h.level}">${LEVEL_LABEL[h.level]}</span>
+            <span class="code-chip">${h.code}</span>
+            <span class="card-rule">${esc(h.ruleName)}</span>
+          </div>
+          <div class="card-row">
+            <div class="card-label">依据原文</div>
+            <blockquote class="quote">「${esc(h.text)}」</blockquote>
+          </div>
+          <div class="card-row">
+            <div class="card-label">一句话改法</div>
+            <p class="fix">${esc(h.fix)}</p>
+          </div>
+          <div class="card-foot">
+            <span class="flag ${h.needsReview ? 'flag-yes' : 'flag-no'}">
+              进入人工复核队列：${h.needsReview ? '是' : '否'}
+            </span>
+          </div>
+        </article>
+      `).join('')
+    : '<div class="empty">暂无结论卡片</div>';
+
+  const btn = document.getElementById('toQueue');
+  btn.textContent = `进入复核队列（${state.queue.length}）`;
+  btn.disabled = state.queue.length === 0;
+}
+
+/* ================= 第三页渲染 ================= */
+
+function renderQueue(){
+  const listEl = document.getElementById('queueList');
+
+  if (!state.queue.length){
+    listEl.innerHTML = '<li class="queue-empty">当前没有进入人工复核的条目</li>';
+  } else {
+    listEl.innerHTML = state.queue.map(i => `
+      <li class="queue-item ${i.id === state.selectedId ? 'is-active' : ''}" data-id="${i.id}">
+        <div class="qi-line">
+          <span class="qi-id">${i.id}</span>
+          <span class="pill pill-${i.level}">${LEVEL_LABEL[i.level]}</span>
+        </div>
+        <div class="qi-line qi-meta">${MARKETS[i.market].name} · ${i.code}</div>
+        <div class="qi-line">
+          <span class="status ${i.status === '待复核' ? 'st-pending' : 'st-done'}">${i.status}</span>
+        </div>
+      </li>
+    `).join('');
+
+    listEl.querySelectorAll('.queue-item').forEach(el => {
+      el.addEventListener('click', () => {
+        state.selectedId = el.dataset.id;
+        renderQueue();
+      });
+    });
+  }
+
+  document.getElementById('queueCount').textContent = state.queue.length;
+  renderDetail();
+}
+
+function renderDetail(){
+  const el = document.getElementById('queueDetail');
+  const item = state.queue.find(i => i.id === state.selectedId);
+
+  if (!item){
+    el.innerHTML = '<div class="empty">从左侧选择一个条目查看详情</div>';
+    return;
+  }
+
+  el.innerHTML = `
+    <div class="detail-head">
+      <div>
+        <div class="detail-id">${item.id}</div>
+        <div class="detail-sub">${MARKETS[item.market].name} · ${item.code} · ${esc(item.ruleName)}</div>
+      </div>
+      <span class="status ${item.status === '待复核' ? 'st-pending' : 'st-done'}">${item.status}</span>
+    </div>
+
+    <div class="detail-block">
+      <h3>原文上下文</h3>
+      <p class="ctx">${esc(item.ctx.before)}<mark class="hl hl-${item.level}">${esc(item.ctx.hit)}<span class="hl-code">${item.code}</span></mark>${esc(item.ctx.after)}</p>
+    </div>
+
+    <div class="detail-block">
+      <h3>命中规则</h3>
+      <div class="rule-row">
+        <span class="code-chip">${item.code}</span>
+        <span class="rule-name">${esc(item.ruleName)}</span>
+        <span class="pill pill-${item.level}">${LEVEL_LABEL[item.level]}</span>
+      </div>
+    </div>
+
+    <div class="detail-block">
+      <h3>改法建议</h3>
+      <p class="fix-box">${esc(item.fix)}</p>
+    </div>
+
+    <div class="detail-block">
+      <h3>复核意见</h3>
+      <div class="opts">
+        ${['确认风险', '误报', '需改写'].map(o =>
+          `<button type="button" class="opt ${item.draftOpt === o ? 'is-active' : ''}" data-opt="${o}">${o}</button>`
+        ).join('')}
+      </div>
+      <textarea class="note" id="opinionNote" placeholder="补充说明（可选）">${esc(item.draftNote || '')}</textarea>
+      <div class="detail-actions">
+        <button class="btn btn-primary" id="submitOpinion">提交复核意见</button>
+        <span class="saved-hint" id="savedHint">${item.opinion ? '已记录：' + esc(item.opinion.opt) : ''}</span>
+      </div>
+    </div>
+  `;
+
+  el.querySelectorAll('.opt').forEach(b => {
+    b.addEventListener('click', () => {
+      item.draftOpt = b.dataset.opt;
+      el.querySelectorAll('.opt').forEach(x => x.classList.toggle('is-active', x.dataset.opt === item.draftOpt));
+    });
+  });
+
+  const note = el.querySelector('#opinionNote');
+  note.addEventListener('input', () => { item.draftNote = note.value; });
+
+  el.querySelector('#submitOpinion').addEventListener('click', () => {
+    if (!item.draftOpt){
+      alert('请先选择复核意见类型：确认风险 / 误报 / 需改写');
+      return;
+    }
+    item.opinion = { opt: item.draftOpt, note: item.draftNote };
+    item.status = '已处理';
+    renderQueue();
+  });
+}
+
+/* ================= 页面切换 ================= */
+
+function switchPage(n){
+  state.page = n;
+  document.querySelectorAll('.page').forEach(p => {
+    p.classList.toggle('is-active', p.id === 'page-' + n);
+  });
+  document.querySelectorAll('.step').forEach(s => {
+    s.classList.toggle('is-active', Number(s.dataset.page) === n);
+  });
+  if (n === 2) renderReport();
+  if (n === 3) renderQueue();
+  window.scrollTo(0, 0);
+}
+
+/* ================= 事件绑定 ================= */
+
+document.querySelectorAll('.step').forEach(btn => {
+  btn.addEventListener('click', () => switchPage(Number(btn.dataset.page)));
+});
+
+document.querySelectorAll('.seg').forEach(seg => {
+  seg.addEventListener('click', e => {
+    const btn = e.target.closest('.seg-item');
+    if (!btn) return;
+    seg.querySelectorAll('.seg-item').forEach(b => b.classList.remove('is-active'));
+    btn.classList.add('is-active');
+    const group = seg.dataset.group;
+    if (group === 'market') state.market = btn.dataset.value;
+    if (group === 'ctype')  state.ctype  = btn.dataset.value;
+    if (group === 'lang')   state.lang   = btn.dataset.value;
+  });
+});
+
+const srcText = document.getElementById('srcText');
+const charCount = document.getElementById('charCount');
+
+function updateCount(){
+  charCount.textContent = srcText.value.length + ' 字';
+}
+srcText.addEventListener('input', updateCount);
+
+document.getElementById('clearBtn').addEventListener('click', () => {
+  srcText.value = '';
+  updateCount();
+  srcText.focus();
+});
+
+document.getElementById('startBtn').addEventListener('click', () => {
+  const txt = srcText.value;
+  if (!txt.trim()){
+    alert('请先输入待预检文本');
+    return;
+  }
+  state.text = txt;
+  runAnalysis();
+  renderReport();
+  switchPage(2);
+});
+
+document.getElementById('backEdit').addEventListener('click', () => switchPage(1));
+document.getElementById('toQueue').addEventListener('click', () => switchPage(3));
+
+/* ================= 初始化 ================= */
+
+(function init(){
+  state.text = srcText.value;
+  updateCount();
+  runAnalysis();
+  switchPage(1);
+})();
+</script>
+<div style="position:fixed;right:14px;bottom:12px;z-index:99;background:#fff;border:1px solid #e4e7ec;border-radius:999px;padding:5px 12px;font-size:11px;color:#667085;box-shadow:0 1px 3px rgba(16,24,40,.06)">L2 界面原型 · 演示数据</div>
+</body>
+</html>

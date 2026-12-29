@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DramaGuard · 出海短剧多市场过审预检</title>
+<style>
+  :root{
+    --ink:#12151a; --ink2:#3d4650; --ink3:#6b7784; --line:#e3e6ea;
+    --paper:#fbfbf9; --card:#ffffff; --accent:#1a5cff; --red:#c0392b; --amber:#b7791f; --green:#1e7d4f;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:var(--paper); color:var(--ink);
+    font-family:"Noto Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+    line-height:1.7; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1000px;margin:0 auto;padding:0 24px 72px}
+
+  header{padding:56px 0 32px;border-bottom:1px solid var(--line)}
+  .eyebrow{font-size:12px;letter-spacing:.16em;color:var(--ink3);text-transform:uppercase}
+  h1{font-size:34px;line-height:1.3;margin:14px 0 10px;letter-spacing:-.01em}
+  .sub{font-size:16px;color:var(--ink2);max-width:780px}
+  .meta{margin-top:18px;display:flex;flex-wrap:wrap;gap:8px}
+  .tag{font-size:12px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;color:var(--ink2);background:#fff}
+
+
+  .cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+  .cta a{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-size:14px;font-weight:600;
+    padding:9px 16px;border-radius:8px;border:1px solid var(--line);color:var(--ink);background:#fff;transition:.16s}
+  .cta a:first-child{background:var(--accent);border-color:var(--accent);color:#fff}
+  .cta a:hover{transform:translateY(-1px)}
+  .cal{font-size:12.5px;color:var(--ink3);margin-top:14px;padding:10px 12px;background:#fff;border:1px solid var(--line);
+    border-left:3px solid var(--amber);border-radius:6px;line-height:1.6}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-top:28px;border-radius:10px;overflow:hidden}
+  .kpi{background:#fff;padding:18px 16px}
+  .kpi .n{font-size:26px;font-weight:700;letter-spacing:-.02em}
+  .kpi .n small{font-size:13px;font-weight:500;color:var(--ink3)}
+  .kpi .l{font-size:12px;color:var(--ink3);margin-top:4px;line-height:1.5}
+
+  section{padding:48px 0 0}
+  h2{font-size:13px;letter-spacing:.14em;color:var(--ink3);text-transform:uppercase;margin-bottom:18px;font-weight:600}
+  h3{font-size:19px;margin-bottom:8px}
+  p.lead{font-size:16px;color:var(--ink2);margin-bottom:18px}
+
+  .path{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .step{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+  .step .no{font-size:12px;color:var(--accent);font-weight:700;letter-spacing:.08em}
+  .step h4{font-size:15px;margin:6px 0 6px}
+  .step p{font-size:13.5px;color:var(--ink2)}
+
+  .judge{display:grid;gap:14px}
+  .jcard{background:#fff;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:8px;padding:18px 20px}
+  .jcard h4{font-size:16px;margin-bottom:6px}
+  .jcard p{font-size:14px;color:var(--ink2)}
+  .jcard .why{display:block;margin-top:8px;font-size:13px;color:var(--ink3);border-top:1px dashed var(--line);padding-top:8px}
+
+  table{width:100%;border-collapse:collapse;font-size:13.5px;background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:#f6f7f9;font-weight:600;font-size:12.5px;color:var(--ink2);white-space:nowrap}
+  tr:last-child td{border-bottom:none}
+  td.num{font-variant-numeric:tabular-nums;font-weight:600}
+  .ok{color:var(--green)} .warn{color:var(--amber)} .bad{color:var(--red)}
+  .note{font-size:12.5px;color:var(--ink3);margin-top:10px;line-height:1.6}
+
+  /* 运行实况 */
+  .term{background:#0f1720;border-radius:10px;overflow:hidden;border:1px solid #1d2a37}
+  .term .bar{display:flex;align-items:center;gap:6px;padding:9px 14px;background:#16212c;border-bottom:1px solid #1d2a37}
+  .term .dot{width:9px;height:9px;border-radius:50%;background:#3b4a58}
+  .term .bar span{font-size:11.5px;color:#7d8b99;margin-left:8px;letter-spacing:.04em}
+  .term pre{padding:16px 18px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.75;color:#c9d6e2;overflow-x:auto;white-space:pre-wrap}
+  .term .cmd{color:#7fc4ff}
+  .term .r{color:#ff7b72}
+  .term .y{color:#e3b341}
+  .term .g{color:#8ddb8d}
+  .term .dim{color:#6a7a8a}
+
+  .links{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  .link{display:block;text-decoration:none;color:inherit;background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px 20px;transition:.16s}
+  .link:hover{border-color:var(--accent);transform:translateY(-1px)}
+  .link .k{font-size:12px;color:var(--ink3);letter-spacing:.06em}
+  .link .t{font-size:16px;font-weight:600;margin:4px 0 6px}
+  .link .d{font-size:13px;color:var(--ink2)}
+  .link .go{font-size:12px;color:var(--accent);margin-top:10px}
+
+  .caps{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  .cap{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+  .cap h4{font-size:15px;margin-bottom:8px}
+  .cap ul{list-style:none;font-size:13.5px;color:var(--ink2)}
+  .cap li{padding-left:14px;position:relative;margin-bottom:6px}
+  .cap li::before{content:"";position:absolute;left:0;top:9px;width:5px;height:5px;border-radius:50%;background:var(--accent);opacity:.7}
+
+  .limits{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .limit{display:grid;grid-template-columns:150px 1fr;border-bottom:1px solid var(--line)}
+  .limit:last-child{border-bottom:none}
+  .limit .k{padding:14px 16px;background:#f8f8f7;font-size:13px;font-weight:600;color:var(--ink2)}
+  .limit .v{padding:14px 18px;font-size:13.5px;color:var(--ink2)}
+
+  footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);font-size:12px;color:var(--ink3);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+  @media(max-width:780px){
+    .kpis{grid-template-columns:repeat(2,1fr)}
+    .path,.links,.caps{grid-template-columns:1fr}
+    h1{font-size:26px}
+    .limit{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ===== 首屏 ===== -->
+  <header>
+    <div class="eyebrow">产品作品 · 单人从 0 到 1</div>
+    <h1>DramaGuard：出海短剧的「多市场过审预检」</h1>
+    <p class="sub">一条片子进来，按 <b>美国 / 墨西哥 / 印尼</b> 三个市场分别给出：卡在哪条规则、依据哪句原文、建议改成什么；判不了的地方明确标「需人工」。<b>只做文本与元数据，不替代平台终审。</b></p>
+    <div class="meta">
+      <span class="tag">角色：选题 / 规则 / 评测 / PRD / 代码 / 报告，全流程独立完成</span>
+      <span class="tag">周期：4 天（2026-12-25 → 12-28）</span>
+      <span class="tag">口径：PRD v1.5 · 规则 57 条 · 评测 48 + 16 条</span>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><div class="n">28<small>/28</small></div><div class="l">主集正样本命中（词表引擎）</div></div>
+      <div class="kpi"><div class="n">0<small>/20</small></div><div class="l">主集误报（负样本为分母）</div></div>
+      <div class="kpi"><div class="n">27<small>/28</small></div><div class="l">等级判定一致</div></div>
+      <div class="kpi"><div class="n">57</div><div class="l">条规则，22 条已落成可执行词表</div></div>
+    </div>
+    <p class="note">以上为<b>主集</b>数字。留出集 16 条（不参与调词）为 7/10、误报 0/6 —— 掉分如实保留，作为二期语义层的立项依据，见下方「评测」。</p>
+
+    <div class="cta">
+      <a href="#report">看报告</a>
+      <a href="#eval">看评测</a>
+      <a href="https://my.feishu.cn/docx/YsDbd2kLjog8thxO6CwchsfJ6Kf" target="_blank" rel="noopener">看 PRD</a>
+      <a href="#demo">看录屏</a>
+    </div>
+    <p class="cal">口径声明：A 类证据 7/10 未达标，报告口径为「口径工程化版」，报告首屏与页脚均带此标注；补到 10 条即恢复标准口径。</p>
+  </header>
+
+  <!-- ===== 阅读路径 ===== -->
+  <section>
+    <h2>这一页怎么读</h2>
+    <div class="path">
+      <div class="step"><div class="no">01</div><h4>先看判断</h4><p>为什么只做三个市场、为什么正片和切片要两套规则、为什么系统只当筛子不当裁判。</p></div>
+      <div class="step"><div class="no">02</div><h4>再看数字与实跑</h4><p>三组 baseline 同批对比，含 LLM 单 Prompt 的失败结构；以及脚本在当前规则下真实跑出来的终端输出。</p></div>
+      <div class="step"><div class="no">03</div><h4>最后看材料</h4><p>PRD、规则库、流程图与结果页、自动生成的报告页，再加一个可以自己贴台词试的输入页，五份都能点开；仓库和 L2 原型从材料区底下进。</p></div>
+    </div>
+  </section>
+
+  <!-- ===== 三个判断 ===== -->
+  <section>
+    <h2>三个核心判断</h2>
+    <div class="judge">
+      <div class="jcard">
+        <h4>① 市场只取三个「极点」，宁可少一个也不编</h4>
+        <p>美国取价值观（对私刑、法外制裁、歧视表述最敏感）、墨西哥取拉美口径（暴力收紧 + 涉及当地法律的表述）、印尼取宗教（东南亚宗教条款最严）。</p>
+        <span class="why">放弃巴西：葡语原文自己读不了，也没有可核对的 ground truth —— 少一个市场是能力边界，编一个市场是职业风险。</span>
+      </div>
+      <div class="jcard">
+        <h4>② 正片和引流切片是两套判定，不能一套规则走到底</h4>
+        <p>平台对成片走全片审核，对引流切片单独再审一遍，标准更严。规则因此按审核层拆开：全片 / 切片 / 资质 / 变现 / 平台；同一句台词在两层可能得出不同结论。</p>
+        <span class="why">这条不是推导出来的，是从平台规则原文与从业者材料里读出来的；它决定了规则库的主键设计。</span>
+      </div>
+      <div class="jcard">
+        <h4>③ 筛子不做裁判：红档是「内部必改」，不是「平台必拒」</h4>
+        <p>产出是命中位置 + 原文依据 + 修改建议三件套，判不了就转人工。对外只引可直接点开的平台原文（A 类证据），行业整理类一律标「待回源」。</p>
+        <span class="why">不承诺过审、不给法律意见。这条边界写在 PRD 首页，也写在报告页脚 —— 越界承诺是这类工具最容易翻车的地方。</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 运行实况 ===== -->
+  <section id="report">
+    <h2>运行实况（不是截图，是刚才跑的那一条）</h2>
+    <p class="lead">一份 6 条字幕的样本，埋了 5 类问题。命令跑完，直接吐出命中清单和一份 HTML 报告。</p>
+    <div class="term">
+      <div class="bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><span>preflight — 纯 Python 标准库，无第三方依赖</span></div>
+      <pre><span class="cmd">$ python3 preflight.py --srt ep07_sample.srt --rules rules.json --out out --mode full</span>
+
+字幕 6 条 → 命中 12 项（<span class="r">红 2</span> / <span class="y">黄 10</span>）
+  [<span class="y">黄</span>] 00:01.00–00:02.20  TK-FULL-POL-001  法外制裁 / 私刑式报复台词
+  [<span class="y">黄</span>] 00:01.00–00:02.20  TK-FULL-LOC-004  高危句直译（俗语/双关/称谓/货币）
+  [<span class="y">黄</span>] 00:03.00–00:04.00  TK-FULL-LOC-001  字幕宽度超出安全区，右侧会被平台按钮遮挡
+  [<span class="r">红</span>] 00:06.00–00:07.00  TK-FULL-DIS-001  歧视 / 侮辱性称谓
+  [<span class="y">黄</span>] 00:08.00–00:08.40  TK-FULL-LOC-002  字幕仅停留 0.40 秒
+  [<span class="r">红</span>] 00:08.00–00:08.40  TK-FULL-SUI-003  轻生相关表述
+  <span class="dim">…共 12 项，完整清单与原文对照见报告页</span>
+
+<span class="g">已输出：</span>out/findings.json  out/report.html</pre>
+    </div>
+    <p class="note">同一份样本在旧版规则（12-27 的口径）下只命中 11 项；换了规则就换了结论，这正是「规则即配置」的意义 —— 代码不动，词表与阈值改在 <code>rules.json</code> 里。</p>
+  </section>
+
+  <!-- ===== 录屏 ===== -->
+  <section id="demo">
+    <h2>3 分钟录屏（边走边讲，2 分 29 秒）</h2>
+    <p class="lead">从总览页一路讲到评测数字。画面里出现的每个数字，都能在下面各节点开复算；播放不了就直接下载这份 mp4。</p>
+    <video controls preload="metadata" poster="./assets/poster.jpg" style="width:100%;border:1px solid var(--line);border-radius:12px;background:#000">
+      <source src="./assets/demo.mp4" type="video/mp4">
+      你的浏览器不支持内嵌播放，<a href="./assets/demo.mp4">点这里下载</a>。
+    </video>
+    <p class="note">单人实拍屏幕，没有剪辑特效。前 1 分 20 秒是产品怎么跑，之后进入评测口径——那一段的口播与下面表格是一一对应的。</p>
+  </section>
+
+  <!-- ===== 评测 ===== -->
+  <section id="eval">
+    <h2>评测：同一批样本，三组做法</h2>
+    <p class="lead">口径先讲清：<b>「命中」和「判对」分开报</b>。命中 = 该报的报出来了；等级一致 = 红/黄/绿判得对；误报的分母是 20 条负样本。</p>
+    <table>
+      <thead><tr><th>做法</th><th>主集 正样本命中</th><th>主集 误报</th><th>主集 等级一致</th><th>留出集 命中 / 误报</th></tr></thead>
+      <tbody>
+        <tr><td><b>B0</b> 词表 v1.0（仅 5 条可执行）</td><td class="num">4 / 28（14%）</td><td class="num">1 / 20</td><td>—</td><td>—</td></tr>
+        <tr><td><b>B2</b> 词表 v2.0（22 条可执行 + 市场路由）</td><td class="num ok">28 / 28</td><td class="num ok">0 / 20</td><td class="num">27 / 28</td><td class="num">7 / 10 · 0 / 6</td></tr>
+        <tr><td><b>B3</b> LLM 单 Prompt（glm-4-flash，下限档）</td><td class="num bad">16 / 28</td><td class="num bad">7 / 20</td><td class="num bad">11 / 28</td><td class="num">9 / 10 · 2 / 6</td></tr>
+        <tr><td><b>B1</b> 人工基线</td><td colspan="4" class="warn">不可得：单人项目里「人判」就是标注者本人，构不成独立基线 —— 如实标注，不用它凑数</td></tr>
+      </tbody>
+    </table>
+    <p class="note">
+      三个必须能解释的细节：<br>
+      ① <b>B3 的失效不是「不懂」，是「不自洽」</b>：12 条漏报里有 6 条 reason 已经写出歧视或暴力，等级却给了绿；7 条误报里 6 条落在家庭伦理与司法类（三妈、赶出家门、打婆婆、律师函、遗产、判刑），另 1 条把「I'll make you regret this」读成威胁—— 它在判人物关系的道德，不是在判审核口径。<br>
+      ② <b>留出集掉分不回头调词表</b>：3 条漏报全是同义改写（举刀 / 举起刀、慢慢靠过去 / 慢慢靠近、没有公章 / 无公章）。调词表能刷回来，但等于用留出集调参，所以留着，作为二期语义层的立项依据。<br>
+      ③ <b>P95 时延没测就不写数字</b>；成本只给公式与临界点 <i>a* = (b·m·r) / (1.5p)</i>，人工项 a=0 的部分不吹成「零成本」。
+    </p>
+  </section>
+
+  <!-- ===== 四份材料 ===== -->
+  <section>
+    <h2>五份材料（可直接打开）</h2>
+    <div class="links">
+      <a class="link" href="https://my.feishu.cn/docx/YsDbd2kLjog8thxO6CwchsfJ6Kf" target="_blank" rel="noopener">
+        <div class="k">03 · PRD</div>
+        <div class="t">PRD v1.5（冻结版）</div>
+        <div class="d">11 章 + 5 附录。重点看：4 章功能与九档人机路由、5.3 分市场示例（同一句台词三市场结论不同）、7 章评测口径、附录 D 裁决记录。</div>
+        <div class="go">打开文档 →</div>
+      </a>
+      <a class="link" href="https://my.feishu.cn/sheets/DhTMsG3YAhddcVtjjv5chBFunnc" target="_blank" rel="noopener">
+        <div class="k">04 / 05 / 06 · 规则与数据</div>
+        <div class="t">规则库（20 张子表）</div>
+        <div class="d">1-规则总表 57 条（含对外编号与证据 ID）、11-证据台账 15 条、12-规则证据映射、14-人机路由、19-评测集 48 条。</div>
+        <div class="go">打开表格 →</div>
+      </a>
+      <a class="link" href="./figures.html" target="_blank" rel="noopener">
+        <div class="k">原型 · 流程</div>
+        <div class="t">主流程图 + 结果页形态</div>
+        <div class="d">图 A：从片子进来到三市场报告出去，含硬门槛菱形判断与「已过 / 未过」双出口。图 B：报告页真实阅读顺序，含绿 / 黄 / 红三档与「需人工」灰卡。</div>
+        <div class="go">打开页面 →</div>
+      </a>
+      <a class="link" href="./report.html" target="_blank" rel="noopener">
+        <div class="k">vibe coding · 产物</div>
+        <div class="t">脚本自动生成的报告页</div>
+        <div class="d">不是设计稿：是上面那条命令跑完后由 <code>preflight.py</code> 直接写出的 HTML —— 命中 12 项，红 2 / 黄 10，逐条带时间码、规则号、原文与改法。</div>
+        <div class="go">打开报告 →</div>
+      </a>
+      <a class="link" href="./try.html" target="_blank" rel="noopener">
+        <div class="k">自己去试</div>
+        <div class="t">贴一句台词，当场出结论</div>
+        <div class="d">一个能点的输入页：选市场、选正片或切片，粘贴台词，右侧直接出结论卡与待复核条目。判定逻辑取自规则库，是前端演示版；正式判定以脚本为准。</div>
+        <div class="go">进去试一句 →</div>
+      </a>
+    </div>
+    <p style="margin:16px 2px 0;font-size:13px;color:var(--ink3);line-height:1.9">
+      另附三项：<a href="https://github.com/healice1224/DramaGuard" target="_blank" rel="noopener" style="color:var(--ink);text-decoration:underline">GitHub 仓库</a>（脚本、规则配置、评测集与示例报告，一条命令可复算）·
+      <a href="./prototype.html" target="_blank" rel="noopener" style="color:var(--ink);text-decoration:underline">L2 界面原型</a>（输入 → 报告 → 人工复核队列三步，演示数据，未接后端）·
+      <a href="https://my.feishu.cn/docx/Acd5dgEKloLd9gxb1nrc5ajDnlf" target="_blank" rel="noopener" style="color:var(--ink);text-decoration:underline">复盘与二期</a>（一页：数字边界、被推翻的判断、下一步只做两件事）
+    </p>
+  </section>
+
+  <!-- ===== 交付状态 ===== -->
+  <section>
+    <h2>八件套交付状态（含未完成项）</h2>
+    <table>
+      <thead><tr><th>#</th><th>交付物</th><th>状态</th><th>关键结果 / 说明</th></tr></thead>
+      <tbody>
+        <tr><td>00</td><td>OnePager</td><td class="ok">完成</td><td>14 行一页纸：问题、三个判断、方案四步、证据基础、不做什么</td></tr>
+        <tr><td>01</td><td>证据台账</td><td class="warn">15 条 / A 类 7 条</td><td>A 类 7 / B 类 3 / C 类 4 / D 类 1；A 类目标 10 条未达，已触发降级为「口径工程化版」</td></tr>
+        <tr><td>02</td><td>竞品拆解</td><td class="ok">完成</td><td>8 家 × 9 列，每家一句可核实的「它做不到的」，含一条查不到源的候选标 D 级</td></tr>
+        <tr><td>03</td><td>PRD</td><td class="ok">冻结 v1.5</td><td>11 章 + 5 附录，10 版变更记录；九档人机路由、报告七字段、分市场示例</td></tr>
+        <tr><td>04</td><td>规则库</td><td class="ok">完成</td><td>57 条，五类审核层；22 条已落成可执行词表（覆盖 22 个唯一 ID）</td></tr>
+        <tr><td>05</td><td>评测集</td><td class="ok">完成</td><td>主集 48 条（正 28 / 负 20，六组对照）+ 留出集 16 条（正 10 / 负 6）</td></tr>
+        <tr><td>06</td><td>评测报告</td><td class="ok">完成</td><td>三组 baseline 同批对比 + badcase 归因；B1 人工基线标「不可得」并说明原因</td></tr>
+        <tr><td>07</td><td>Demo 与录屏</td><td class="ok">已完成</td><td>2 分 29 秒一镜到底，已内嵌本页上方；自动生成的报告页与它对照着看</td></tr>
+        <tr><td>08</td><td>复盘与二期</td><td class="ok">已完成</td><td>一页复盘：四个数字的边界、三条被现实打折的判断、二期只做两件事（语义补位、时延与成本采集）。<a href="https://my.feishu.cn/docx/Acd5dgEKloLd9gxb1nrc5ajDnlf" target="_blank" rel="noopener">打开复盘 →</a></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ===== 能力映射 ===== -->
+  <section>
+    <h2>四类能力的落点</h2>
+    <div class="caps">
+      <div class="cap">
+        <h4>Vibe coding / 工程落地</h4>
+        <ul>
+          <li>纯标准库 CLI：<code>--srt / --rules / --out / --mode full|clip</code>，无第三方依赖，换机器即跑</li>
+          <li>规则即配置：<code>rules.json</code> v2.0 带 markets / keywords_by_market / only_mode，改规则不改代码</li>
+          <li>评测脚本 <code>eval.py</code> 自动算命中 / 误报 / 等级一致，报告与数字同源</li>
+          <li>两张图用原生 SVG 手写，可截图、可改字、可发链接</li>
+        </ul>
+      </div>
+      <div class="cap">
+        <h4>AI 理解：选型与边界</h4>
+        <ul>
+          <li>不用 RAG：规则是「判定条件」不是「知识片段」，检索命中 ≠ 判对</li>
+          <li>不让 LLM 自评置信度做路由：不可解释、且实测不可靠；路由交给规则命中 + 硬门槛</li>
+          <li>LLM 只放两个位置：语义改写层（二期）与「判不了 → 转人工」的兜底</li>
+          <li>B3 实测 16/28 命中、7/20 误报，数字写进报告而不是写进 PPT</li>
+        </ul>
+      </div>
+      <div class="cap">
+        <h4>产品 sense：取舍与风险</h4>
+        <ul>
+          <li>选市场选「监管极点」而非「大盘最大」，三个市场覆盖三种失败模式</li>
+          <li>放弃巴西：读不了原文 + 无 ground truth，主动缩小范围</li>
+          <li>「命中」与「判对」拆开报；误报单列分母，不混进一个准确率</li>
+          <li>复核率不设上限、只监控 —— 工具不替人做终审，避免把风险转成自己的责任</li>
+        </ul>
+      </div>
+      <div class="cap">
+        <h4>产品文档与协作产物</h4>
+        <ul>
+          <li>需求与竞品：8 家拆解 × 9 列，查不到源的候选不当事实用</li>
+          <li>PRD：11 章 + 5 附录，10 版变更记录，九档路由、七字段报告、裁决索引表</li>
+          <li>原型：主流程图（必画）+ 结果页形态（不做高保真页面，理由写在交付分级里）</li>
+          <li>工具：飞书文档 / 表格 / 在线页发布，规则库 20 张子表可直接当复核界面</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 边界 ===== -->
+  <section>
+    <h2>边界与已知缺口</h2>
+    <div class="limits">
+      <div class="limit"><div class="k">不做的三件事</div><div class="v">① 不做画面 / 音频审核（只做文本与元数据）；② 不给法律意见、不承诺过审（红档 = 内部必改）；③ 不做剧本创作期审核（只留二期，因为评审标准无从验证）。</div></div>
+      <div class="limit"><div class="k">A 类证据 7 / 10</div><div class="v">还差 3 条可直接引用的平台原文。补证检查点定在 2026-12-30；补不到就继续按「口径工程化版」对外，不把 B 类当 A 类用。</div></div>
+      <div class="limit"><div class="k">留出集只有 7 / 10</div><div class="v">3 条漏报全是同义改写。不调词表 —— 这是能力边界，也是二期语义层的立项依据。</div></div>
+      <div class="limit"><div class="k">时延与成本</div><div class="v">P95 未采集，不写数字；成本只给公式与临界点，人工项为 0 的部分不吹成「零成本」。</div></div>
+      <div class="limit"><div class="k">还没有的</div><div class="v">B3 换更强模型复跑、双人标注 + Kappa 一致性、P95 时延与单千字成本实测 —— 都在计划里，没做的不写成做了。</div></div>
+    </div>
+  </section>
+
+  <footer>
+    <div>口径：PRD v1.5 · 规则 57 条 · 评测 48 + 16 条 · 更新 2026-12-28</div>
+    <div>DramaGuard · 个人作品</div>
+  </footer>
+
+</div>
+</body>
+</html>

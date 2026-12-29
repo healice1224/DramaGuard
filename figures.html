@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DramaGuard 主流程图与结果页线框 v2</title>
+<style>
+  :root{
+    --ink:#1b1f24; --muted:#6b7280; --line:#d7dbe0; --bg:#f5f6f8;
+    --red:#c0392b; --red-bg:#fdeeec; --amber:#b7791f; --amber-bg:#fdf6e7;
+    --green:#2f7a4f; --green-bg:#eef7f1;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;line-height:1.6}
+  .wrap{max-width:1080px;margin:0 auto;padding:36px 24px 64px}
+  h1{font-size:22px;margin:0 0 4px;font-weight:700}
+  .sub{color:var(--muted);font-size:13.5px}
+  h2{font-size:16px;margin:32px 0 4px;font-weight:700}
+  h2 .tag{font-size:12px;font-weight:500;color:var(--muted);margin-left:8px}
+  .cap{font-size:12.5px;color:var(--muted);margin:0 0 12px}
+  .canvas{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;overflow-x:auto}
+  svg{display:block;min-width:880px;width:100%;height:auto}
+  .frame{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px}
+  .bar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:12px;color:#374151;border:1px dashed var(--line);border-radius:6px;padding:8px 10px}
+  .pill{font-size:11px;padding:0 7px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+  .alert{margin-top:10px;font-size:12px;background:var(--amber-bg);border:1px solid #ecd9a8;color:#6b5312;border-radius:6px;padding:6px 10px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+  @media (max-width:780px){.grid3{grid-template-columns:1fr}}
+  .mini{border:1px solid var(--line);border-radius:8px;padding:8px 10px;display:flex;justify-content:space-between;align-items:center;font-size:12.5px}
+  .card{border:1px solid var(--line);border-radius:8px;overflow:hidden;font-size:12px}
+  .card.hard{border-color:#e8c4bf}
+  .card.need{border-color:#cfd4da}
+  .card header{display:flex;justify-content:space-between;align-items:center;padding:6px 9px;background:#fafbfc;border-bottom:1px solid var(--line);font-size:12px;font-weight:600}
+  .card.need header{background:#eceff3}
+  .lvl{font-size:10.5px;font-weight:600;padding:0 6px;border-radius:999px;white-space:nowrap}
+  .lvl.g{background:var(--green-bg);color:var(--green);border:1px solid #cfe6d8}
+  .lvl.y{background:var(--amber-bg);color:var(--amber);border:1px solid #ecd9a8}
+  .lvl.r{background:var(--red-bg);color:var(--red);border:1px solid #f2cfca}
+  .lvl.n{background:#dfe3e8;color:#4b5563;border:1px solid #c9cfd6}
+  .row{display:grid;grid-template-columns:60px 1fr;gap:6px;padding:5px 9px;border-bottom:1px dashed #eceff2}
+  .row:last-child{border-bottom:0}
+  .k{color:var(--muted)}
+  .foot{margin-top:12px;font-size:11.5px;color:#4b5563;border-top:1px solid var(--line);padding-top:8px}
+  .legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;font-size:11.5px;color:var(--muted)}
+  .legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}
+  .hint{margin-top:10px;font-size:11.5px;color:#374151;background:#f7f9fb;border:1px dashed var(--line);border-radius:6px;padding:6px 10px}
+  .verdict{margin-top:12px;background:#f7f9fb;border-left:3px solid #5b6b7d;border-radius:6px;padding:9px 12px;font-size:13.5px;font-weight:600}
+  .verdict small{display:block;font-weight:400;color:#6b7280;font-size:11.5px;margin-top:3px}
+  .sample{margin-top:10px;font-size:12.5px;border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+  .sample span{color:var(--muted);font-size:11.5px;margin-left:6px}
+  .sec{margin:16px 0 8px;font-size:12px;color:#374151;font-weight:600}
+  .sec em{font-style:normal;color:var(--muted);font-weight:400;margin-left:6px}
+  .howto{margin-top:12px;font-size:12px;color:#374151;border:1px dashed var(--line);border-radius:6px;padding:8px 12px;background:#fff}
+  .howto div{margin:3px 0}
+  table{border-collapse:collapse;width:100%;font-size:12.5px;background:#fff;border:1px solid var(--line)}
+  th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:#f3f5f7;font-weight:600;font-size:12px}
+  tr:last-child td{border-bottom:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>DramaGuard 主流程图与结果页线框</h1>
+  <div class="sub">v2 · 配套 PRD v1.5。图 A 对应 5.2 与附录 E；图 B 是报告形态示意，不是页面原型——PRD 的 L1、L2 交付分级都不含界面。</div>
+
+  <h2>图 A · 主流程与短路 <span class="tag">L1 必画</span></h2>
+  <p class="cap">只有硬门槛一个判断节点，两条出路都标条件；语义层虚线标"可整层降级"；失败样本从报告回流规则库。密度控制在"一框一编号半句话"。</p>
+  <div class="canvas">
+  <svg viewBox="0 0 1000 740" role="img" aria-label="DramaGuard 主流程图">
+    <defs>
+      <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5b6b7d"/></marker>
+      <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c0392b"/></marker>
+      <marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f6fa8"/></marker>
+    </defs>
+
+    <text x="40" y="32" font-size="13" font-weight="600" fill="#1b1f24">DramaGuard 主流程 · v1.5 · 对应 PRD 5.2</text>
+
+    <rect x="320" y="56" width="360" height="58" rx="8" fill="#fff" stroke="#c7ced6"/>
+    <text x="338" y="80" font-size="12.5" font-weight="600">输入：台词 / 字幕 + 平台 + 市场 + 类型</text>
+    <text x="338" y="99" font-size="11.5" fill="#6b7280">正片或切片标记；空值直接报错（FR-01）</text>
+
+    <polygon points="500,180 640,232 500,284 360,232" fill="#fdf6e7" stroke="#b7791f" stroke-width="1.4"/>
+    <text x="500" y="226" font-size="12" font-weight="600" text-anchor="middle">FR-03 硬门槛</text>
+    <text x="500" y="244" font-size="11" fill="#8a6a1c" text-anchor="middle">AI 披露·授权·主体</text>
+
+    <rect x="762" y="197" width="200" height="70" rx="8" fill="#fdeeec" stroke="#c0392b" stroke-width="1.4"/>
+    <text x="780" y="222" font-size="12.5" font-weight="600" fill="#c0392b">HARD 拦截（R-01）</text>
+    <text x="780" y="241" font-size="11.5" fill="#8a4b45">补件后重提，不进内容评分</text>
+    <path d="M640,232 L758,232" stroke="#c0392b" stroke-width="1.6" marker-end="url(#arr)"/>
+    <text x="662" y="224" font-size="11" fill="#c0392b" font-weight="600">未过</text>
+
+    <path d="M500,284 L500,312" stroke="#5b6b7d" stroke-width="1.4" marker-end="url(#ar)"/>
+    <text x="508" y="304" font-size="11" fill="#374151" font-weight="600">已过</text>
+
+    <rect x="320" y="316" width="360" height="58" rx="8" fill="#fff" stroke="#c7ced6"/>
+    <text x="338" y="340" font-size="12.5" font-weight="600">FR-04 候选规则白名单</text>
+    <text x="338" y="359" font-size="11.5" fill="#6b7280">平台 × 市场 × 类型；不做向量召回</text>
+
+    <rect x="320" y="398" width="360" height="58" rx="8" fill="#fff" stroke="#c7ced6"/>
+    <text x="338" y="422" font-size="12.5" font-weight="600">FR-05 词表硬匹配</text>
+    <text x="338" y="441" font-size="11.5" fill="#6b7280">22 条可执行规则，确定性判定</text>
+
+    <rect x="320" y="480" width="360" height="58" rx="8" fill="#fff" stroke="#2f6fa8" stroke-dasharray="6 4"/>
+    <text x="338" y="504" font-size="12.5" font-weight="600">FR-06 语义补位（L2）</text>
+    <text x="338" y="523" font-size="11.5" fill="#6b7280">只在白名单内判；可整层降级</text>
+
+    <rect x="320" y="562" width="360" height="58" rx="8" fill="#fff" stroke="#c7ced6"/>
+    <text x="338" y="586" font-size="12.5" font-weight="600">FR-07 九档路由 R-01 至 R-09</text>
+    <text x="338" y="605" font-size="11.5" fill="#6b7280">收敛为 HARD / RED / YELLOW / GREEN</text>
+
+    <rect x="320" y="644" width="360" height="58" rx="8" fill="#f7f9fb" stroke="#5b6b7d" stroke-width="1.4"/>
+    <text x="338" y="668" font-size="12.5" font-weight="600">FR-09 分市场报告</text>
+    <text x="338" y="687" font-size="11.5" fill="#6b7280">七字段 · US / MX / ID 并列</text>
+
+    <g stroke="#5b6b7d" stroke-width="1.4" marker-end="url(#ar)">
+      <path d="M500,114 L500,176"/>
+      <path d="M500,374 L500,394"/>
+      <path d="M500,456 L500,476"/>
+      <path d="M500,538 L500,558"/>
+      <path d="M500,620 L500,640"/>
+    </g>
+
+    <rect x="762" y="644" width="200" height="58" rx="8" fill="#fff" stroke="#c7ced6"/>
+    <text x="780" y="668" font-size="12.5" font-weight="600">FR-08 复核队列</text>
+    <text x="780" y="687" font-size="11.5" fill="#6b7280">确认 / 改判 / 驳回</text>
+    <path d="M680,673 L758,673" stroke="#5b6b7d" stroke-width="1.4" marker-end="url(#ar)"/>
+
+    <rect x="56" y="316" width="216" height="58" rx="8" fill="#fff" stroke="#c7ced6"/>
+    <text x="72" y="340" font-size="12.5" font-weight="600">规则库 57 条 · 评测集 48/16</text>
+    <text x="72" y="359" font-size="11.5" fill="#6b7280">22 可执行 / 35 未实现</text>
+    <path d="M272,345 L316,345" stroke="#5b6b7d" stroke-width="1.4" marker-end="url(#ar)"/>
+
+    <path d="M318,673 L172,673 L172,378" stroke="#2f6fa8" stroke-width="1.4" stroke-dasharray="6 4" fill="none" marker-end="url(#arb)"/>
+    <text x="56" y="618" font-size="11.5" fill="#2f6fa8" font-weight="600">FR-10 badcase 回流</text>
+    <text x="56" y="636" font-size="11" fill="#6b7280">漏报·误报·越界·路由错</text>
+
+    <g font-size="11" fill="#6b7280">
+      <rect x="40" y="716" width="14" height="10" rx="2" fill="#fff" stroke="#c7ced6"/><text x="60" y="725">处理</text>
+      <polygon points="110,721 120,716 130,721 120,726" fill="#fdf6e7" stroke="#b7791f"/><text x="136" y="725">判断</text>
+      <path d="M186,721 L212,721" stroke="#5b6b7d" stroke-width="1.4"/><text x="218" y="725">L1 必做</text>
+      <path d="M286,721 L312,721" stroke="#2f6fa8" stroke-width="1.4" stroke-dasharray="6 4"/><text x="318" y="725">L2 启用 / 反馈</text>
+      <rect x="426" y="716" width="14" height="10" rx="2" fill="#fdeeec" stroke="#c0392b"/><text x="446" y="725">硬门槛出口</text>
+    </g>
+  </svg>
+  </div>
+
+  <h2>图 B · 一份报告从结论到证据 <span class="tag">按阅读顺序从上往下</span></h2>
+  <p class="cap">一个人打开报告看到的顺序：先给结论（能不能发、改几处），再给那句原文，再横向比三个市场，最后一红一灰说明"必改"和"判不了"。位置与市场写在样例与列头上，七字段一个没少但不重复七遍。</p>
+
+  <div class="frame">
+    <div class="bar">
+      <span><b>任务</b> T-20261228-01</span>
+      <span><b>内容</b> 正片</span>
+      <span><b>市场</b> US / MX / ID</span>
+      <span><b>规则库</b> 57 条</span>
+      <span class="pill">口径：口径工程化版</span>
+    </div>
+    <div class="alert">A 类证据 7/10 未达标，本报告按"口径工程化版"出具；对外引用请连同此标注一起用。</div>
+
+    <div class="verdict">结论：这句在 US 可直接发；MX 改 1 句后发；ID 必须删改。另有切片 1 句必删、1 段判不了转人工。
+      <small>同一句话三种结论 —— 差异不来自剧情，来自市场容忍度与译文指涉。</small>
+    </div>
+
+    <div class="sample"><b>被检原句（正片 00:12 台词）：「我妈找人算过了，你命里带煞，进门就要出事。」</b><span>下面三列判的都是这一句</span></div>
+
+    <div class="grid3">
+      <div class="card">
+        <header><span>US · 英语</span><span class="lvl g">绿 · 放行</span></header>
+        <div class="row"><span class="k">命中</span><span>无规则命中</span></div>
+        <div class="row"><span class="k">依据</span><span>命理、占卜本身不构成美区红线</span></div>
+        <div class="row"><span class="k">改法</span><span>不用改</span></div>
+        <div class="row"><span class="k">覆盖</span><span>已实现（扫过，无命中）</span></div>
+      </div>
+
+      <div class="card">
+        <header><span>MX · 西语</span><span class="lvl y">黄 · 改后发</span></header>
+        <div class="row"><span class="k">命中</span><span>TK-FULL-LOC-004</span></div>
+        <div class="row"><span class="k">依据</span><span>直译成 "traes mala suerte" 后，主语从"事"变成"你"，等于当面诅咒本人（B 类，待回源）</span></div>
+        <div class="row"><span class="k">改法</span><span>改"这门亲事不吉利"，去掉对人的指涉</span></div>
+        <div class="row"><span class="k">覆盖</span><span>已实现</span></div>
+      </div>
+
+      <div class="card hard">
+        <header><span>ID · 印尼语</span><span class="lvl r">红 · 必须删改</span></header>
+        <div class="row"><span class="k">命中</span><span>TK-FULL-REL-001</span></div>
+        <div class="row"><span class="k">依据</span><span>命理与超自然的断言，东南亚平台对这类表述最严（B 类，待回源）</span></div>
+        <div class="row"><span class="k">改法</span><span>删"带煞/出事"，改成"两家老人不同意"</span></div>
+        <div class="row"><span class="k">覆盖</span><span>已实现</span></div>
+      </div>
+    </div>
+
+    <div class="sec">另一条内容 · 引流切片 00:08<em>切片单独审，标准比正片严</em></div>
+    <div class="card hard">
+      <header><span>原句：「敢动我家人，我让你躺着出去」</span><span class="lvl r">红 · 必须改</span></header>
+      <div class="row"><span class="k">命中</span><span>TK-CLIP-VIO-001</span></div>
+      <div class="row"><span class="k">依据</span><span>钩子里有武器与暴力威胁动作（A 类）</span></div>
+      <div class="row"><span class="k">改法</span><span>删该句，或改成冲突结果描述</span></div>
+      <div class="row"><span class="k">覆盖</span><span>已实现</span></div>
+    </div>
+
+    <div class="sec">判不了的一段 · 正片 00:42 亲密戏<em>灰底：转人工，不显示绿色</em></div>
+    <div class="card need">
+      <header><span>该段无台词，只有画面</span><span class="lvl n">灰 · 需人工</span></header>
+      <div class="row"><span class="k">命中</span><span>TK-FULL-MIN-003（planned）</span></div>
+      <div class="row"><span class="k">依据</span><span>要看演员外形与镜头，v1 只读文本，判不了</span></div>
+      <div class="row"><span class="k">处置</span><span>等级留空，转人工复核，绝不当成绿</span></div>
+      <div class="row"><span class="k">覆盖</span><span>已识别未实现</span></div>
+    </div>
+
+    <div class="howto">
+      <div><b>怎么读这一页</b></div>
+      <div>① 只看结论条：这片能不能发、要改几处，一句话。</div>
+      <div>② 横着比三列：同一句为何 US 绿、MX 黄、ID 红 —— 一半差在市场容忍度，一半差在译文把"事"变成了"人"。</div>
+      <div>③ 只看红和灰：红是内部必改（不承诺平台必拒），灰是不敢判；黄可改，也可带风险发。</div>
+    </div>
+
+    <div class="legend">
+      <span><i style="background:#2f7a4f"></i>绿 放行</span>
+      <span><i style="background:#b7791f"></i>黄 建议改 / 可带风险发</span>
+      <span><i style="background:#c0392b"></i>红 内部必改</span>
+      <span><i style="background:#dfe3e8"></i>灰 判不了（等级留空）</span>
+    </div>
+
+    <div class="foot">辅助预审，不替代平台终审，不给法律意见，不承诺过审。</div>
+  </div>
+
+  <h2>两张图的分工</h2>
+  <table>
+    <thead><tr><th>图</th><th>回答什么</th><th>不回答什么</th><th>对应常见疑问</th></tr></thead>
+    <tbody>
+      <tr><td>图 A</td><td>判定顺序、硬门槛为什么能短路、九档如何收成四档</td><td>界面与文案</td><td>"为什么不直接让大模型判全部"——规则先给结论，模型只补召回</td></tr>
+      <tr><td>图 B</td><td>同一内容在三个市场为何三种结论三种改法；灰底为什么不判绿</td><td>P1 输入页、P3 队列页的布局</td><td>"B 类依据敢写进报告吗"——敢，但必须标"待回源"，对外只引 A 类</td></tr>
+    </tbody>
+  </table>
+</div>
+</body>
+</html>
